@@ -1,0 +1,598 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Student Performance Analysis</title>
+
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+
+    <body>
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <h2>Edu<span>Metrics</span></h2>
+                <p>Student Analytics</p>
+            </div>
+
+            <nav>
+                <a href="#" class="active">▦ Dashboard</a>
+                <a href="#performance">▤ Performance</a>
+                <a href="#students">♙ Students</a>
+                <a href="#individualStudent">♙ Individual Student Analysis</a>
+                <a href="#attendance">◷ Attendance</a>
+                <a href="#risk">⚠ At-Risk Students</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Student Performance</p>
+                <small>Analysis System v1.0</small>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div>
+                    <h1>Dashboard Overview</h1>
+                    <p>Welcome to Student Performance Analysis System</p>
+                </div>
+
+                <div class="profile">
+                    <span>Academic Analytics</span>
+                    <div class="profile-icon">A</div>
+                </div>
+    <!-- DOWNLOAD DASHBOARD PDF REPORT -->
+
+    <a
+        href="/api/export-dashboard-report"
+        id="downloadDashboardReportBtn"
+        style="
+            background: #1e3a8a;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-block;
+        "
+    >
+        Download Dashboard PDF
+    </a>
+
+            </header>
+
+
+            <!-- STATISTICS CARDS -->
+            <section class="stats-container">
+
+                <div class="stat-card">
+                    <p>Total Students</p>
+                    <h2 id="totalStudents">100</h2>
+                    <span>Registered Students</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Average Marks</p>
+                    <h2 id="averageMarks">66.83</h2>
+                    <span>Overall Academic Performance</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Pass Percentage</p>
+                    <h2 id="passPercentage">98.2%</h2>
+                    <span>Academic Success Rate</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Average Attendance</p>
+                    <h2 id="attendancePercentage">79.17%</h2>
+                    <span>Student Attendance Rate</span>
+                </div>
+                <!-- Additional Performance Summary Cards -->
+
+                <div class="stat-card">
+                    <p>Highest Average Marks</p>
+                    <h2 id="highestAverageMarks">0</h2>
+                    <span id="highestStudentName">Top Performing Student</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Lowest Average Marks</p>
+                    <h2 id="lowestAverageMarks">0</h2>
+                    <span id="lowestStudentName">Lowest Performing Student</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Students On Track</p>
+                    <h2 id="onTrackStudents">0</h2>
+                    <span>Students Performing Satisfactorily</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Students At Risk</p>
+                    <h2 id="atRiskStudentsCount">0</h2>
+                    <span>Students Requiring Attention</span>
+                </div>
+            </section>
+
+
+            <!-- CHARTS SECTION -->
+            <section class="charts-container" id="performance">
+
+                <div class="chart-card">
+
+                    <h3>Department-wise Performance</h3>
+
+                    <canvas id="departmentChart"></canvas>
+
+                </div>
+
+                <div class="chart-card">
+
+                    <h3>Grade Distribution</h3>
+
+                    <canvas id="gradeChart"></canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- SUBJECT PERFORMANCE -->
+            <section class="chart-card full-width">
+
+                <h3>Subject-wise Performance</h3>
+
+                <canvas id="subjectChart"></canvas>
+
+            </section>
+    <!-- SEMESTER-WISE PERFORMANCE TREND -->
+
+    <section class="chart-card full-width">
+
+        <h3>Semester-wise Performance Trend</h3>
+
+        <canvas id="semesterPerformanceChart"></canvas>
+
+    </section>
+
+            <!-- STUDENT TABLE -->
+            <section class="table-card" id="students">
+
+                <h3>Top Performing Students</h3>
+    <!-- STUDENT SEARCH -->
+    <div class="student-search-container">
+
+        <input
+            type="text"
+            id="studentSearch"
+            placeholder="Search by Student ID or Name..."
+        >
+
+        <select id="departmentFilter">
+        <option value="">All Departments</option>
+        <option value="Civil">Civil</option>
+        <option value="Computer Science">Computer Science</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Information Science">Information Science</option>
+        <option value="Mechanical">Mechanical</option>
+    </select>
+
+    <select id="marksSort">
+        <option value="">Default Order</option>
+        <option value="high">Highest to Lowest</option>
+        <option value="low">Lowest to Highest</option>
+    </select>
+
+    <!-- SEMESTER FILTER -->
+    <select id="semesterFilter">
+        <option value="">All Semesters</option>
+        <option value="1">Semester 1</option>
+        <option value="2">Semester 2</option>
+        <option value="3">Semester 3</option>
+        <option value="4">Semester 4</option>
+        <option value="5">Semester 5</option>
+        <option value="6">Semester 6</option>
+        <option value="7">Semester 7</option>
+        <option value="8">Semester 8</option>
+    </select>
+
+    <!-- GRADE FILTER -->
+    <select id="gradeFilter">
+        <option value="">All Grades</option>
+        <option value="A">Grade A</option>
+        <option value="B">Grade B</option>
+        <option value="C">Grade C</option>
+        <option value="D">Grade D</option>
+        <option value="F">Grade F</option>
+    </select>
+
+    <!-- PERFORMANCE STATUS FILTER -->
+    <select id="statusFilter">
+        <option value="">All Performance Status</option>
+        <option value="On Track">On Track</option>
+        <option value="At Risk">At Risk</option>
+    </select>
+
+    <!-- RESET FILTERS BUTTON -->
+    <button type="button" id="resetFiltersBtn">
+        Reset Filters
+    </button>
+
+    </div>
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Average Marks</th>
+                            <th>Performance Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTable">
+
+                        <tr>
+                            <td>STU067</td>
+                            <td>Sanjay Mehta</td>
+                            <td>Civil</td>
+                            <td>78.2</td>
+                        </tr>
+
+                        <tr>
+                            <td>STU027</td>
+                            <td>Amit Kumar</td>
+                            <td>Information Science</td>
+                            <td>77.2</td>
+                        </tr>
+
+                        <tr>
+                            <td>STU038</td>
+                            <td>Sanjay Reddy</td>
+                            <td>Electronics</td>
+                            <td>76.2</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+    <!-- STUDENT TABLE PAGINATION -->
+
+    <div class="pagination-container" id="studentPagination">
+
+        <p id="paginationInfo">
+            Showing 0 students
+        </p>
+
+        <div class="pagination-buttons" id="paginationButtons">
+
+            <!-- Pagination buttons will be generated using JavaScript -->
+
+        </div>
+
+    </div>
+
+            </section>
+
+    <!-- INDIVIDUAL STUDENT PERFORMANCE -->
+
+    <section class="table-card" id="individualStudent">
+
+        <h3>Individual Student Performance</h3>
+
+        <p class="section-description">
+            Search and analyse the academic performance of an individual student.
+        </p>
+
+        <!-- STUDENT SEARCH -->
+
+        <div class="student-search-container">
+
+            <input
+                type="text"
+                id="individualStudentSearch"
+                placeholder="Enter Student ID (e.g. STU001)"
+            >
+
+            <button id="searchStudentBtn">
+                Search Student
+            </button>
+
+            <button id="downloadStudentReportBtn">
+                Download PDF Report
+            </button>
+        </div>
+
+        <p id="studentSearchMessage"></p>
+
+        <!-- STUDENT INFORMATION -->
+
+        <div id="individualStudentDetails" style="display:none;">
+
+            <h3>Student Information</h3>
+
+            <div class="student-details-grid">
+
+                <div>
+                    <strong>Student ID:</strong>
+                    <span id="individualStudentId"></span>
+                </div>
+
+                <div>
+                    <strong>Name:</strong>
+                    <span id="individualStudentName"></span>
+                </div>
+
+                <div>
+                    <strong>Department:</strong>
+                    <span id="individualStudentDepartment"></span>
+                </div>
+
+                <div>
+                    <strong>Semester:</strong>
+                    <span id="individualStudentSemester"></span>
+                </div>
+
+            </div>
+
+            <h3>Academic Overview</h3>
+
+            <div class="stats-container">
+
+                <div class="stat-card">
+                    <p>Average Marks</p>
+                    <h2 id="individualAverageMarks">-</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Average Attendance</p>
+                    <h2 id="individualAverageAttendance">-</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Overall Grade</p>
+                    <h2 id="individualOverallGrade">-</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Academic Status</p>
+                    <h2 id="individualPerformanceStatus">-</h2>
+                </div>
+
+            </div>
+    <!-- INDIVIDUAL SUBJECT PERFORMANCE CHART -->
+    <h3>Subject-wise Performance Chart</h3>
+
+    <div style="background: white; padding: 20px; margin: 20px 0; border-radius: 12px; height: 350px;">
+        <canvas id="individualSubjectChart"></canvas>
+    </div>
+
+    <!-- INTERNAL VS EXTERNAL MARKS CHART -->
+    <h3>Internal vs External Marks Comparison</h3>
+
+    <div style="background: white; padding: 20px; margin: 20px 0; border-radius: 12px; height: 350px;">
+        <canvas id="individualMarksComparisonChart"></canvas>
+    </div>
+
+            <h3>Subject-wise Marks</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Internal Marks</th>
+                        <th>External Marks</th>
+                        <th>Total Marks</th>
+                        <th>Grade</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+
+                <tbody id="individualMarksTable"></tbody>
+
+            </table>
+
+            <h3>Subject-wise Attendance</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Total Classes</th>
+                        <th>Classes Attended</th>
+                        <th>Attendance Percentage</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="individualAttendanceTable"></tbody>
+
+            </table>
+
+            <h3>Academic Risk Analysis</h3>
+
+            <p>
+                Number of Failed Subjects:
+                <strong id="individualFailedSubjects"></strong>
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- STUDENT PERFORMANCE COMPARISON -->
+
+    <section class="table-card" id="studentComparison">
+
+        <h3>Student Performance Comparison</h3>
+
+        <p class="section-description">
+            Compare the academic performance of two students.
+        </p>
+
+        <div class="student-search-container">
+
+            <input
+                type="text"
+                id="compareStudent1"
+                placeholder="Enter First Student ID (e.g. STU001)"
+            >
+
+            <input
+                type="text"
+                id="compareStudent2"
+                placeholder="Enter Second Student ID (e.g. STU002)"
+            >
+
+            <button id="compareStudentsBtn">
+                Compare Students
+            </button>
+
+        </div>
+
+        <p id="comparisonMessage"></p>
+
+        <div id="comparisonResults" style="display:none;">
+
+            <h3>Academic Performance Overview</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Performance Metric</th>
+                        <th id="comparisonName1">Student 1</th>
+                        <th id="comparisonName2">Student 2</th>
+                    </tr>
+                </thead>
+
+                <tbody id="comparisonOverviewTable"></tbody>
+
+            </table>
+
+            <h3>Subject-wise Marks Comparison</h3>
+
+            <div style="background:white; padding:20px; margin:20px 0; border-radius:12px; height:350px;">
+
+                <canvas id="studentComparisonChart"></canvas>
+
+            </div>
+
+            <h3>Subject-wise Marks Details</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th id="comparisonMarksName1">Student 1</th>
+                        <th id="comparisonMarksName2">Student 2</th>
+                    </tr>
+                </thead>
+
+                <tbody id="comparisonMarksTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+            <!-- ATTENDANCE SECTION -->
+    <section class="table-card" id="attendance">
+
+        <h3>Student Attendance Details</h3>
+
+        <p class="section-description">
+            Attendance records of registered students.
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Subject</th>
+                    <th>Total Classes</th>
+                    <th>Classes Attended</th>
+                    <th>Attendance Percentage</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="attendanceTable">
+            </tbody>
+
+        </table>
+
+    </section>
+            <!-- AT RISK STUDENTS -->
+            <section class="table-card" id="risk">
+
+                <h3>At-Risk Students</h3>
+
+                <p class="section-description">
+                    Students requiring additional academic attention.
+                </p>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Average Marks</th>
+                            <th>Attendance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>STU009</td>
+                            <td>Rahul Mehta</td>
+                            <td>75.8</td>
+                            <td>74.33%</td>
+                        </tr>
+
+                        <tr>
+                            <td>STU010</td>
+                            <td>Aditya Gupta</td>
+                            <td>64.0</td>
+                            <td>68.66%</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+            <footer>
+                Student Performance Analysis System | 2026
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    </body>
+    </html>
